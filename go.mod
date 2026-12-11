@@ -2,7 +2,7 @@ module github.com/latere-ai/latere-ui
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 tool latere.ai/x/ci-gate/cmd/lateregate
 

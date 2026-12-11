@@ -17,7 +17,8 @@ committed: the commit log already holds that.
 
 ### Changed
 
-- Built with Go 1.27.4, which fixes GO-2026-6859.
+- Built with Go 1.27.5, which fixes GO-2026-7037, GO-2026-7038, GO-2026-7039,
+  GO-2026-7049, GO-2026-7051, and GO-2026-7052.
 
 - **Breaking**: **Make sure your backend's `/me`, or your `mapMe`, returns a principal with a string `principal_id`.** `me()` now throws an `ApiError` with status 200, naming the endpoint, for a successful answer that is not a principal, where it reported a signed-in person.
 - **Breaking**: **Read a failed organization switch from `useOrgSwitcher().state.error` instead of catching `select()`.** `select()` no longer rejects; the failure lands in `state.error` and shows through `renderError`.
