@@ -35,7 +35,6 @@
   overflow: hidden;
   background: var(--glass-smoke-strong, var(--bg-raised, #eee));
   color: var(--glass-smoke-ink, var(--text, #111));
-  font-family: var(--font-mono, monospace);
   font-size: 11px;
   font-weight: 600;
 }
@@ -61,10 +60,7 @@
   text-overflow: ellipsis;
 }
 .lu-am-id-sub {
-  font-family: var(--font-mono, monospace);
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-muted, #888);
   display: flex;
   align-items: center;
@@ -88,10 +84,11 @@
  * platform_admin gets the accent treatment since it is the cross-org role. */
 .lu-am-role {
   flex: none;
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill, 999px);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs, 4px);
   background: var(--bg-raised, rgba(0, 0, 0, 0.05));
   color: var(--text-secondary, #666);
   border: 1px solid var(--border-faint, rgba(0, 0, 0, 0.08));
@@ -120,28 +117,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lu-am:is([data-subline="text"], [data-subline="role"]) .lu-am-role {
-  font-family: var(--font-ui, inherit);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: normal;
-  text-transform: none;
-  padding: 0 6px;
-  border-radius: var(--radius-xs, 4px);
-}
 .lu-am:is([data-subline="text"], [data-subline="role"]) .lu-am-head-text {
   flex: 1;
 }
 .lu-am:is([data-subline="text"], [data-subline="role"]) .lu-am-head-meta {
   margin-top: 6px;
-}
-.lu-am:is([data-subline="text"], [data-subline="role"]) .lu-am-head-context {
-  font-family: var(--font-ui, inherit);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: normal;
-  text-transform: none;
 }
 .lu-am-chev {
   color: var(--text-muted, #888);
@@ -233,7 +213,6 @@
   overflow: hidden;
   background: var(--glass-smoke-strong, var(--bg-raised, #eee));
   color: var(--glass-smoke-ink, var(--text, #111));
-  font-family: var(--font-mono, monospace);
   font-size: 12px;
   font-weight: 600;
 }
@@ -254,10 +233,8 @@
   white-space: nowrap;
 }
 .lu-am-head-email {
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted, #888);
-  letter-spacing: 0.02em;
   margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -274,10 +251,8 @@
   min-width: 0;
 }
 .lu-am-head-context {
-  font-family: var(--font-mono, monospace);
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--text-muted, #888);
   overflow-wrap: anywhere;
 }
@@ -287,11 +262,8 @@
   border-top: 1px solid var(--border, #eee);
 }
 .lu-am-section-label {
-  font-family: var(--font-mono, monospace);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-muted, #888);
   padding: 6px 12px 4px;
 }
@@ -344,7 +316,6 @@
   background: var(--bg-raised, #eee);
   border: 1px solid var(--border-strong, var(--border, #ccc));
   color: var(--text-secondary, #555);
-  font-family: var(--font-mono, monospace);
   font-size: 10px;
   font-weight: 600;
 }
@@ -377,10 +348,8 @@
   margin-left: 6px;
 }
 .lu-am-org-meta {
-  font-family: var(--font-mono, monospace);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-muted, #888);
-  letter-spacing: 0.02em;
 }
 .lu-am-check {
   color: var(--accent, #555);
@@ -388,7 +357,6 @@
 }
 .lu-am-spin {
   margin-left: auto;
-  font-family: var(--font-mono, monospace);
   font-size: 10.5px;
   color: var(--text-muted, #888);
 }

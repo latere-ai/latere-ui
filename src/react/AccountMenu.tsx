@@ -69,7 +69,7 @@ export interface AccountMenuProps {
   extra?: ReactNode;
   /**
    * How the trigger states the role and account under the name: `badge`
-   * (default) sets the role as an uppercase badge beside the organization;
+   * (default) sets the role as a badge beside the organization;
    * `text` sets one quiet line, "Platform admin · Personal"; `role` sets a
    * sentence-case badge, "Platform admin", then the account in quiet text.
    * With `text` and `role` the dropdown's header follows the same case.

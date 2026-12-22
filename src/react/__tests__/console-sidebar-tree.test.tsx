@@ -63,6 +63,22 @@ describe('ConsoleSidebar icons (react)', () => {
 });
 
 describe('ConsoleSidebar children (react)', () => {
+  it('reports a folded parent opened by a click, and not a fold nor the parent of the current page', () => {
+    const onOpenParent = vi.fn();
+    const { container, rerender } = render(<ConsoleSidebar model={model} onOpenParent={onOpenParent} />);
+    fireEvent.click(parent(container, 'storage'));
+    expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('true');
+    expect(onOpenParent.mock.calls.map(([item]) => item.to)).toEqual(['/storage']);
+    fireEvent.click(parent(container, 'storage'));
+    expect(onOpenParent).toHaveBeenCalledTimes(1);
+    rerender(<ConsoleSidebar model={model} activeKey="storage:files" onOpenParent={onOpenParent} />);
+    fireEvent.click(parent(container, 'storage'));
+    expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(parent(container, 'storage'));
+    expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('true');
+    expect(onOpenParent).toHaveBeenCalledTimes(1);
+  });
+
   it('folds a parent by default and names its group with aria-controls', () => {
     const { container } = render(<ConsoleSidebar model={model} />);
     const storage = parent(container, 'storage');

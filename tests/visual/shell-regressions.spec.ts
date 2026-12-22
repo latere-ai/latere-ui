@@ -55,7 +55,8 @@ test('drawer border fits entirely inside the viewport', async ({ page }) => {
 test('light account preferences expose visible controls and a distinct selected state', async ({ page }) => {
   await visit(page, 'preferences', 'light', '&parity=1');
   const unselected = page.locator('.lu-ap-pill').filter({ hasText: 'Dark' });
-  expect(await contrast(unselected, 'borderTopColor'), 'Control outline against the light surface').toBeGreaterThanOrEqual(3);
+  const track = page.locator('.lu-ap-row').filter({ has: unselected });
+  expect(await contrast(track, 'borderTopColor'), 'Control outline against the light surface').toBeGreaterThanOrEqual(3);
   const activeBorder = await page.locator('.lu-ap-pill').filter({ hasText: 'Light' }).evaluate(element => getComputedStyle(element).borderTopColor);
   expect(activeBorder).not.toBe(await unselected.evaluate(element => getComputedStyle(element).borderTopColor));
 });

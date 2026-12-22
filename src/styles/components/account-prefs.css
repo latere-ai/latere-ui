@@ -1,21 +1,28 @@
+/* AccountPrefs: one row per preference, its name and the choices as one
+ * segmented control, in the rows of the account menu. */
 .lu-ap {
   display: flex;
   flex-direction: column;
 }
-.lu-ap-label {
-  font-family: var(--font-mono, monospace);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-muted, #888);
-  padding: 6px 12px 4px;
-}
-.lu-ap-row {
+.lu-ap-setting {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 0 8px 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 5px 8px 5px 12px;
+}
+.lu-ap-label {
+  font-size: 13px;
+  color: var(--text, #111);
+}
+.lu-ap-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--lu-control-border, color-mix(in srgb, var(--text, #0a0a0a) 45%, transparent));
+  border-radius: 15px;
 }
 .lu-ap-pill:focus-visible {
   /* Design-system ink focus ring instead of the browser-default blue. */
@@ -33,7 +40,7 @@
   padding: 0 9px;
   border-radius: var(--radius-pill, 999px);
   background: transparent;
-  border: 1px solid var(--lu-control-border, color-mix(in srgb, var(--text, #0a0a0a) 45%, transparent));
+  border: 1px solid transparent;
   color: var(--text-secondary, #555);
   cursor: pointer;
   transition: background 0.1s, color 0.1s, border-color 0.1s;
@@ -43,10 +50,10 @@
   color: var(--text, #111);
 }
 .lu-ap-pill.is-active {
-  background: var(--accent-subtle, rgba(0, 0, 0, 0.05));
+  background: var(--glass-pill-fill, var(--bg-surface, #fff));
   color: var(--text, #111);
-  border-color: var(--accent, #171717);
-  font-weight: 600;
+  border-color: var(--lu-control-border, color-mix(in srgb, var(--text, #0a0a0a) 45%, transparent));
+  box-shadow: var(--shadow, 0 1px 2px rgba(0, 0, 0, 0.06));
 }
 
 /* Center visible capitals on the control; font ascent/descent otherwise biases

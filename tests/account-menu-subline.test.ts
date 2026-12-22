@@ -28,14 +28,9 @@ describe('identity parts', () => {
   });
 });
 
-describe('sentence-case role badge styles', () => {
+describe('account menu type', () => {
   const css = readFileSync(resolve(process.cwd(), 'src/styles/components/account-menu.css'), 'utf8');
-  it('sets the badge in the interface face, sentence case, with no tracking', () => {
-    const at = css.indexOf('.lu-am:is([data-subline="text"], [data-subline="role"]) .lu-am-role {');
-    expect(at).toBeGreaterThan(0);
-    const rule = css.slice(at, css.indexOf('}', at));
-    expect(rule).toMatch(/font-family:\s*var\(--font-ui/);
-    expect(rule).toMatch(/text-transform:\s*none/);
-    expect(rule).toMatch(/letter-spacing:\s*normal/);
+  it('sets every part in the interface face and in sentence case', () => {
+    expect(css).not.toMatch(/font-mono|text-transform|letter-spacing/);
   });
 });

@@ -131,6 +131,12 @@ export interface ConsoleSidebarProps {
   collapseLabel?: string;
   /** Called when a row is clicked/activated. */
   onNavigate?: (item: NavItem) => void;
+  /**
+   * Called when a click opens a folded parent the current page is not under,
+   * so an app can go to the parent's first page in the same click. Without
+   * it the click only unfolds the rows.
+   */
+  onOpenParent?: (item: NavItem) => void;
   /** Called on the built-in search trigger (click or Cmd/Ctrl-K). */
   onSearch?: () => void;
   /** Replaces the default brand block. Receives the current collapsed state. */
@@ -192,6 +198,7 @@ export function ConsoleSidebar({
   expandLabel = 'Expand sidebar',
   collapseLabel = 'Collapse sidebar',
   onNavigate,
+  onOpenParent,
   onSearch,
   brand,
   brandExtra,
@@ -437,7 +444,10 @@ export function ConsoleSidebar({
           aria-expanded={open}
           aria-controls={groupId}
           disabled={disabled}
-          onClick={() => setOpen(item.id, !open)}
+          onClick={() => {
+            setOpen(item.id, !open);
+            if (!open && !inPath(item)) onOpenParent?.(item);
+          }}
         >
           {iconSlot(item, depth)}
           <span className="lu-cs-item-label">{item.label}</span>

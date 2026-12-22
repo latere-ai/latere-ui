@@ -81,7 +81,7 @@ export const DEFAULT_ACCOUNT_MENU_LABELS: AccountMenuLabels = {
 
 /**
  * How the trigger states the role and the account under the name: `badge`
- * (the default) as an uppercase badge beside the organization, `text` as one
+ * (the default) as a badge beside the organization, `text` as one
  * quiet line, `role` as a sentence-case badge followed by the account in
  * quiet text. With `text` and `role` the dropdown's header states them in the
  * same sentence case.

@@ -24,6 +24,12 @@ describe('React AccountPrefs', () => {
 });
 
 describe('React AccountPrefs locales', () => {
+  it('leaves out the language where there is only one', () => {
+    render(<AccountPrefs theme="auto" locale="en" localeOptions={[{ code: 'en', label: 'EN' }]} />);
+    expect(screen.queryByRole('group', { name: 'Language' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Theme' })).toBeTruthy();
+  });
+
   it('renders one language pill per host locale, past two, and marks one locale and one theme active', () => {
     const localeOptions = [{ code: 'en', label: 'EN', name: 'English' }, { code: 'zh', label: '中文', name: 'Chinese' }, { code: 'de', label: 'DE', name: 'Deutsch' }];
     const view = render(<AccountPrefs theme="auto" locale="zh" localeOptions={localeOptions} />);
