@@ -22,7 +22,12 @@ for (const theme of ['light', 'dark']) test(`${theme} compact glass buttons have
 for (const theme of ['light', 'dark']) test(`${theme} select marks its chosen row and opens on complete rows`, async ({ page }) => {
   await visit(page, 'select', theme, '&parity=1');
   await page.getByRole('combobox', { name: 'Workspace', exact: true }).click();
-  await expect(page.locator('.lu-select-option.is-selected')).not.toHaveCSS('box-shadow', 'none');
+  // The chosen row carries a check; the other rows keep its column free, so
+  // every label starts on one edge.
+  await expect(page.locator('.lu-select-tick:visible')).toHaveCount(1);
+  await expect(page.locator('.lu-select-option.is-selected .lu-select-tick')).toBeVisible();
+  const edges = await page.locator('.lu-select-option-label').evaluateAll(els => new Set(els.map(el => el.getBoundingClientRect().left)).size);
+  expect(edges).toBe(1);
   const geometry = await page.locator('.lu-select-list').evaluate(list => {
     const options = list.querySelectorAll('.lu-select-option');
     return { bottom: list.getBoundingClientRect().bottom, seventh: options[6].getBoundingClientRect().bottom, eighth: options[7].getBoundingClientRect().top };

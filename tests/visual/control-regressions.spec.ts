@@ -83,7 +83,7 @@ test(`long labels preserve checkbox geometry and select affordance`, async ({ pa
   expect.soft(geometry.overflow).toBeLessThanOrEqual(1);
   await expect.soft(select.locator('.lu-select-value')).toHaveCSS('text-overflow', 'ellipsis');
   await select.locator('.lu-select-trigger').click();
-  const option = select.locator('.lu-select-option').first();
+  const option = select.locator('.lu-select-option-label').first();
   await option.evaluate(el => { el.textContent = 'AnExtremelyLongUnbrokenWorkspaceNameThatMustRemainInsideTheMenu'; });
   // One line, cut with an ellipsis, in a menu that stays inside the viewport.
   await expect.soft(option).toHaveCSS('white-space', 'nowrap');
@@ -160,13 +160,18 @@ for (const theme of ['light', 'dark']) {
     await visit(page, 'forms', theme);
     const segmented = page.locator('.lu-seg').first();
     expect.soft(await contrast(segmented, 'borderTopColor'), 'segmented boundary').toBeGreaterThanOrEqual(3);
-    const selected = segmented.locator('.lu-seg-item.is-active');
-    expect.soft(await selected.evaluate(el => getComputedStyle(el).boxShadow)).toContain('inset');
-    expect.soft(await contrast(selected, 'boxShadow'), 'selected segment boundary').toBeGreaterThanOrEqual(3);
+    // The thumb behind the active segment draws its boundary, and rests on
+    // that segment once its slide ends.
+    const thumb = segmented.locator('.lu-seg-thumb');
+    expect.soft(await thumb.evaluate(el => getComputedStyle(el).boxShadow)).toContain('inset');
+    expect.soft(await contrast(thumb, 'boxShadow'), 'selected segment boundary').toBeGreaterThanOrEqual(3);
     const next = segmented.locator('.lu-seg-item').nth(1);
     await next.click();
     await expect(next).toHaveClass(/is-active/);
-    expect(await next.evaluate(el => getComputedStyle(el).boxShadow)).toContain('inset');
+    await expect.poll(async () => {
+      const [a, b] = [await thumb.boundingBox(), await next.boundingBox()];
+      return Math.max(Math.abs(a!.x - b!.x), Math.abs(a!.width - b!.width));
+    }, { message: 'thumb rests on the chosen segment' }).toBeLessThanOrEqual(0.5);
     await next.evaluate(el => (el as HTMLElement).style.setProperty('--focus-outline', '3px solid rgb(127, 45, 233)'));
     await page.keyboard.press('Tab');
     await next.focus();

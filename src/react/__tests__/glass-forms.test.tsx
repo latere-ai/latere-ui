@@ -6,6 +6,13 @@ import { GlassCheckbox } from '../GlassCheckbox';
 import { GlassSegmented } from '../GlassSegmented';
 
 describe('GlassField (react)', () => {
+  it('is named by a label outside it through its id', () => {
+    const { getByLabelText } = render(<><label htmlFor="amount">Amount</label><GlassField id="amount" value="5" error="Too low" /></>);
+    const input = getByLabelText('Amount');
+    expect(input.id).toBe('amount');
+    expect(input.getAttribute('aria-describedby')).toBe('amount-err');
+  });
+
   it('links label and control and reports input through onChange', () => {
     const onChange = vi.fn();
     const { getByLabelText } = render(<GlassField label="Name" value="v" onChange={onChange} />);

@@ -52,7 +52,10 @@ export function useFocusTrap(
   useEffect(() => {
     if (!active || typeof document === 'undefined') return;
 
-    const trap = activateFocusTrap(() => container.current, () => escapeRef.current?.());
+    // A field marked data-autofocus takes the first focus; React's own
+    // autoFocus would run before the trap notes where focus returns to.
+    const trap = activateFocusTrap(() => container.current, () => escapeRef.current?.(),
+      () => container.current?.querySelector<HTMLElement>('[data-autofocus]'));
     trap.focus();
     return trap.dispose;
   }, [active, container]);

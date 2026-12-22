@@ -3,7 +3,7 @@
 // semantics with arrow-key roving focus. Controlled through `value` and
 // `onChange`.
 // Requires `import 'latere-ui/glass'`.
-import { useRef, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { SegmentOption } from '../glass/types';
 import '../styles/components/glass-segmented.css';
 import { cx } from './internal';
@@ -17,6 +17,30 @@ export interface GlassSegmentedProps {
 
 export function GlassSegmented({ value, options, ariaLabel, onChange }: GlassSegmentedProps) {
   const btns = useRef<(HTMLButtonElement | null)[]>([]);
+  const track = useRef<HTMLDivElement>(null);
+  // Where the raised thumb sits, measured from the active segment so it
+  // slides to the next one. It is absent until measured, and wherever the
+  // layout has no size (a hidden tab, a test), and the active segment then
+  // draws the same surface itself.
+  const [thumb, setThumb] = useState<{ x: number; width: number }>();
+  const active = options.findIndex((o) => o.value === value);
+  const labels = options.map((o) => o.label).join('\n');
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const button = btns.current[active];
+      setThumb((was) => {
+        if (!button || !button.offsetWidth) return undefined;
+        const next = { x: button.offsetLeft, width: button.offsetWidth };
+        return was && was.x === next.x && was.width === next.width ? was : next;
+      });
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined' || !track.current) return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(track.current);
+    return () => observer.disconnect();
+  }, [active, labels]);
 
   // One segment is the Tab stop: the chosen one, or the first when `value`
   // matches none, so the control stays reachable with the keyboard.
@@ -38,7 +62,9 @@ export function GlassSegmented({ value, options, ariaLabel, onChange }: GlassSeg
   }
 
   return (
-    <div className="lu-seg lu-glass-thin" role="radiogroup" aria-label={ariaLabel}>
+    <div ref={track} className={cx('lu-seg lu-glass-thin', thumb && 'has-thumb')} role="radiogroup" aria-label={ariaLabel}
+      style={thumb ? { '--lu-seg-x': `${thumb.x}px`, '--lu-seg-width': `${thumb.width}px` } as CSSProperties : undefined}>
+      {thumb && <span className="lu-seg-thumb" aria-hidden="true" />}
       {options.map((opt, i) => (
         <button
           key={opt.value}

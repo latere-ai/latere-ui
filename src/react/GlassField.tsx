@@ -6,6 +6,8 @@ import '../styles/components/glass-field.css';
 import { cx } from './internal';
 
 export interface GlassFieldProps {
+  /** The control's id, for a label outside the field such as a form row's. */
+  id?: string;
   value?: string;
   label?: string;
   /** Validation message; renders below and flags the field invalid. */
@@ -20,6 +22,7 @@ export interface GlassFieldProps {
 }
 
 export function GlassField({
+  id: given,
   value = '',
   label,
   error,
@@ -30,7 +33,8 @@ export function GlassField({
   disabled = false,
   onChange,
 }: GlassFieldProps) {
-  const id = useId();
+  const own = useId();
+  const id = given ?? own;
   const describedBy = error ? `${id}-err` : undefined;
 
   function handleChange(ev: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {

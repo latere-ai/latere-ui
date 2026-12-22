@@ -14,6 +14,8 @@ committed: the commit log already holds that.
 
 - `useSession()` returns `loginPath`, the sign-in path the `SessionProvider` was given.
 - `GlassModal` takes `labelledBy` and `describedBy`, the ids of your own elements that name and describe the dialog.
+- `GlassField` takes `id` and `GlassSwitch` takes `ariaLabel`, for a control whose label stands outside it, such as in a form row.
+- A control marked `data-autofocus` inside a `GlassModal` or `GlassDrawer` takes the first focus when it opens.
 
 ### Changed
 
@@ -24,6 +26,8 @@ committed: the commit log already holds that.
 - **Breaking**: **Read a failed organization switch from `useOrgSwitcher().state.error` instead of catching `select()`.** `select()` no longer rejects; the failure lands in `state.error` and shows through `renderError`.
 - **Breaking**: **Fix any hand-written author, publisher or translator the structured data builders now refuse.** `blogPosting` and the other builders check an embedded party as they check their own fields: an empty name, a relative URL or an organization without `url` throws `StructuredDataError`, and the message names the field, such as `author[1].name`.
 - Recovering an expired session runs the silent `prompt=none` check once, then the interactive sign-in once, then stops and sets `useSession().error`. It could loop when `/me` succeeded and another call answered 401. `createReauth`'s `recoverSession` returns what it did (`'silent'`, `'login'`, `'skipped'` or `'exhausted'`), `Reauth` gains `clearStaleRecheck`, and the values it keeps in `sessionStorage` are timestamps instead of `'1'`.
+- The raised thumb of `GlassSegmented` slides to the segment a person chooses. With reduced motion it moves at once.
+- An open `GlassSelect` marks the option in use with a check in a column of its own, instead of a frame around the row, and its button shows an up and down chevron. A rule of yours that sets the `font-size` of `.lu-select-chevron` no longer has an effect: it is an SVG.
 - `ConsoleSidebar` opens search with Cmd-K on Apple platforms and Ctrl-K elsewhere, and not when a field already handled the key. On a Mac, Ctrl-K stays with text fields, where it deletes to the end of the line. Without `searchHint`, the hint reads `Ctrl K` off Apple platforms.
 - `AccountMenu` under a `SessionProvider` sends one organization switch at a time and shows the spinner while it runs. Without `switchingOrgId` the menu tracks the switch itself; pass it to keep control. `onSwitchOrg` may return a promise.
 - The toaster's region no longer carries `aria-live`. Each toast is announced by its own `status` or `alert` role, so no screen reader reads a toast twice.

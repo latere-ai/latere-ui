@@ -84,3 +84,14 @@ it.each([
   fireEvent.click(scrim);
   expect(onClose).toHaveBeenCalledOnce();
 });
+
+it('opens on the control marked data-autofocus and returns focus to the opener', () => {
+  const trigger = document.createElement('button');
+  document.body.append(trigger);
+  trigger.focus();
+  const view = render(<GlassModal open title="Rename"><button>Help</button><input aria-label="Name" data-autofocus /></GlassModal>);
+  expect(document.activeElement).toBe(view.getByRole('textbox', { name: 'Name' }));
+  view.unmount();
+  expect(document.activeElement).toBe(trigger);
+  trigger.remove();
+});

@@ -189,3 +189,38 @@ describe('GlassIconButton toggle state', () => {
     expect(view.getByRole('button', { name: 'Open' }).hasAttribute('aria-pressed')).toBe(false);
   });
 });
+
+describe('GlassSwitch in a form row', () => {
+  it('takes a name of its own where the words are outside it', () => {
+    const view = render(<GlassSwitch value ariaLabel="Weekly report" />);
+    const control = view.getByRole('switch', { name: 'Weekly report' });
+    expect(control.querySelector('.lu-switch-label')).toBeNull();
+  });
+});
+
+describe('GlassSegmented thumb', () => {
+  const options = [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }];
+  const layout = (name: 'offsetLeft' | 'offsetWidth', read: (el: HTMLElement) => number) =>
+    vi.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(function (this: HTMLElement) { return read(this); });
+
+  it('sits on the chosen segment and moves with the choice', () => {
+    const spies = [layout('offsetLeft', el => (el.textContent === 'Week' ? 53 : 3)), layout('offsetWidth', el => (el.textContent === 'Week' ? 60 : 50))];
+    const view = render(<GlassSegmented value="day" ariaLabel="Range" options={options} />);
+    const track = view.getByRole('radiogroup', { name: 'Range' });
+    expect(track.classList.contains('has-thumb')).toBe(true);
+    expect(track.style.getPropertyValue('--lu-seg-x')).toBe('3px');
+    expect(track.style.getPropertyValue('--lu-seg-width')).toBe('50px');
+    view.rerender(<GlassSegmented value="week" ariaLabel="Range" options={options} />);
+    expect(track.style.getPropertyValue('--lu-seg-x')).toBe('53px');
+    expect(track.style.getPropertyValue('--lu-seg-width')).toBe('60px');
+    view.rerender(<GlassSegmented value="" ariaLabel="Range" options={options} />);
+    expect(track.querySelector('.lu-seg-thumb')).toBeNull();
+    spies.forEach(spy => spy.mockRestore());
+  });
+
+  it('leaves the mark to the segment itself while the layout has no size', () => {
+    const view = render(<GlassSegmented value="day" ariaLabel="Range" options={options} />);
+    expect(view.container.querySelector('.lu-seg-thumb')).toBeNull();
+    expect(view.getByRole('radio', { name: 'Day' }).classList.contains('is-active')).toBe(true);
+  });
+});
