@@ -36,6 +36,21 @@ export function paletteEntries(groups: NavGroup[], items: ConsolePaletteItem[] =
 }
 
 /**
+ * The rows the palette opens with: what a person can do, the host's entries,
+ * then the pages of the rail's first level. The pages under them join on a
+ * query, so the opening list stays short enough to read.
+ */
+export function paletteStart(groups: NavGroup[], items: ConsolePaletteItem[] = []): ConsolePaletteItem[] {
+  const entries = paletteEntries(groups, items);
+  const top = new Set(groups.flatMap((g) => g.items.map((item) => item.id)));
+  const host = new Set(items.map((item) => item.id));
+  return [
+    ...entries.filter((entry) => host.has(entry.id)),
+    ...entries.filter((entry) => top.has(entry.id) && !host.has(entry.id)).map(({ group: _, ...entry }) => entry),
+  ];
+}
+
+/**
  * The rows matching `query`: every whitespace-separated term must appear in
  * the label, the group or the keywords, ignoring case. The host's search
  * results follow, minus any id already listed. An empty query lists all.

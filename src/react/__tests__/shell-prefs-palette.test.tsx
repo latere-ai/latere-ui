@@ -48,7 +48,7 @@ describe('React ConsolePalette', () => {
     const input = screen.getByRole('combobox');
     expect(screen.getAllByRole('option')).toHaveLength(2);
     fireEvent.keyDown(input, { key: 'ArrowUp' });
-    expect(screen.getByRole('option', { name: 'Alpha Pages' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('option', { name: 'Alpha' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(input, { key: 'ArrowDown' }); fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onNavigate).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' })); expect(onClose).toHaveBeenCalledTimes(1);
@@ -102,8 +102,7 @@ describe('ConsolePalette highlight', () => {
     const onNavigate = vi.fn();
     const view = render(<ConsolePalette open model={keys} items={[{ id: 'new-key', label: 'Create a key', action: true }]} onNavigate={onNavigate} />);
     const input = document.querySelector<HTMLInputElement>('.lu-cp-input')!;
-    fireEvent.keyDown(input, { key: 'ArrowDown' });
-    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(input, { key: 'ArrowDown' });
     expect(document.querySelector('[data-active="true"]')?.textContent).toContain('Billing');
     view.rerender(<ConsolePalette open model={keys} items={[{ id: 'new-key', label: 'Create a key', action: true }]} onNavigate={onNavigate} />);
     fireEvent.keyDown(input, { key: 'Enter' });

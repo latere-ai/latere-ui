@@ -35,7 +35,7 @@ export type { NavItem, NavGroup, NavFootItem, FlatNavItem, ConsoleNavModel } fro
 export { DEFAULT_NAV_OPEN_KEY } from '../console/openState';
 export { CONSOLE_ICONS, consoleIcon } from '../console/icons';
 export type { ConsoleIconName } from '../console/icons';
-export { paletteEntries, filterPalette } from '../console/palette';
+export { paletteEntries, paletteStart, filterPalette } from '../console/palette';
 export type { ConsolePaletteItem, ConsolePaletteSearch } from '../console/palette';
 
 // Site footer: the one footer every Latere site ends in, with its copy from

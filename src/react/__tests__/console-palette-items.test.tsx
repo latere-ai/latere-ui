@@ -22,7 +22,7 @@ const model: ConsoleNavModel = {
 };
 
 describe('ConsolePalette host entries (react)', () => {
-  it('lists child pages and host entries, and runs the host search on a query', () => {
+  it('opens on the host entries and the top pages, finds child pages on a query, and runs the host search', () => {
     const onNavigate = vi.fn();
     const search = vi.fn(() => [{ id: 'doc:1', label: 'Store a file', to: '/docs/store', group: 'Docs' }]);
     render(
@@ -35,15 +35,26 @@ describe('ConsolePalette host entries (react)', () => {
       />,
     );
     const labels = () => Array.from(document.querySelectorAll('.lu-cp-item-label')).map((n) => n.textContent);
-    expect(labels()).toEqual(['Home', 'Storage', 'Files', 'Trash', 'Fleet', 'Plain', 'Top up']);
-    const files = Array.from(document.querySelectorAll('.lu-cp-item'))[2];
-    expect(files.querySelector('.lu-cp-item-group')?.textContent).toBe('Storage');
+    expect(labels()).toEqual(['Top up', 'Home', 'Storage', 'Plain']);
     expect(document.querySelector('.lu-cp-item .lu-cp-item-icon svg[data-icon="home"]')).not.toBeNull();
+    // A row without an icon keeps the space, so the labels line up.
+    for (const row of document.querySelectorAll('.lu-cp-item')) expect(row.querySelector('.lu-cp-item-icon')).not.toBeNull();
     const input = document.querySelector<HTMLInputElement>('.lu-cp-input')!;
+    act(() => { fireEvent.change(input, { target: { value: 'storage' } }); });
+    expect(labels()).toEqual(['Storage', 'Files', 'Trash', 'Store a file']);
+    const files = Array.from(document.querySelectorAll('.lu-cp-item'))[1];
+    expect(files.querySelector('.lu-cp-item-group')?.textContent).toBe('Storage');
     act(() => { fireEvent.change(input, { target: { value: 'wallet' } }); });
     expect(labels()).toEqual(['Top up', 'Store a file']);
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onNavigate).toHaveBeenCalledWith(expect.objectContaining({ id: 'doc:1' }));
+  });
+
+  it('draws the host\'s own icon for a row, and the built-in one where the host has none', () => {
+    render(<ConsolePalette open model={model} renderIcon={({ item }) => (item.id === 'plain' ? <i data-own /> : null)} />);
+    const rows = Array.from(document.querySelectorAll('.lu-cp-item'));
+    expect(rows.find((row) => row.textContent === 'Plain')?.querySelector('[data-own]')).not.toBeNull();
+    expect(rows.find((row) => row.textContent === 'Home')?.querySelector('svg[data-icon="home"]')).not.toBeNull();
   });
 });
