@@ -7,13 +7,13 @@ identity:
 release:
   # `lateregate release vX.Y.Z` rewrites these in the release commit, so the
   # package and the install example in the README name the tag they ship in.
-  # The patterns carry their context: the README also names an old v1.x tag
-  # as an example, which a bare version pattern would match too.
+  # The patterns carry their context, so a version named elsewhere in either
+  # file is left alone.
   stamp:
     - file: package.json
       pattern: '"version": "\d+\.\d+\.\d+"'
     - file: README.md
-      pattern: 'bun add github:latere-ai/latere-ui#v\d+\.\d+\.\d+'
+      pattern: 'github:latere-ai/latere-ui#v\d+\.\d+\.\d+'
 
 frontend:
   # The root is the package. The gate installs from the lockfile, then runs the
