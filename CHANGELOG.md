@@ -10,6 +10,8 @@ committed: the commit log already holds that.
 
 ## Unreleased
 
+## v3.1.0 - 2026-12-23
+
 ### Added
 
 - `ConsoleSidebar` takes `openOne`, which keeps one section open: arriving at a page folds every section it is not under.
