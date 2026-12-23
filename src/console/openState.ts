@@ -4,6 +4,8 @@
 // the current page, and arriving at a page opens every parent above it. The
 // map persists per viewer in localStorage under a host-chosen key; storage
 // that is missing, full or blocked leaves the rail working without memory.
+// A rail that keeps one section open folds the others when a page is arrived
+// at, and folds the last one opened by hand when another is.
 
 import { hasChildren, type NavItem } from './nav';
 
@@ -76,4 +78,23 @@ export function openActivePath(state: NavOpenState, path: NavItem[]): NavOpenSta
 /** The map with the parent `id` set to `open`. */
 export function setNavOpen(state: NavOpenState, id: string, open: boolean): NavOpenState {
   return state[id] === open ? state : { ...state, [id]: open };
+}
+
+/**
+ * The map with the parents on the active path open and every other one
+ * untouched, so folded. Returns `state` itself when it already says so.
+ */
+export function openOnlyPath(state: NavOpenState, path: NavItem[]): NavOpenState {
+  const open = path.filter(hasChildren);
+  if (Object.keys(state).length === open.length && open.every((item) => state[item.id] === true)) return state;
+  return Object.fromEntries(open.map((item) => [item.id, true]));
+}
+
+/**
+ * The map with the parent `id` open beside the active path's own parents,
+ * which keep the choice made for them, and every other one untouched.
+ */
+export function openOnly(state: NavOpenState, id: string, path: NavItem[]): NavOpenState {
+  const kept = Object.entries(state).filter(([key]) => path.some((item) => item.id === key));
+  return { ...Object.fromEntries(kept), [id]: true };
 }

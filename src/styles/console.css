@@ -207,6 +207,24 @@ html { overscroll-behavior: none; }
     overflow-y: auto;
     margin-top: 4px;
 }
+/* Rows the nav holds past an edge fade out there, so a list cut between two
+ * rows still says it goes on. One mask fades both edges; at an end of the list
+ * it is taller than the nav by one fade, which puts that edge's fade outside.
+ * The mask is part of the animation, so a nav that fits, whose scroll timeline
+ * is inactive, has none, nor does a browser without scroll timelines. */
+@supports (animation-timeline: scroll()) {
+    .lu-cs-nav {
+        animation: lu-cs-nav-fade linear both;
+        animation-timeline: scroll(self);
+        mask-repeat: no-repeat;
+    }
+}
+@keyframes lu-cs-nav-fade {
+    0%, 100% { mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+    0% { mask-size: 100% calc(100% + 28px); mask-position: 0 -28px; }
+    10%, 90% { mask-size: 100% 100%; mask-position: 0 0; }
+    100% { mask-size: 100% calc(100% + 28px); mask-position: 0 0; }
+}
 .lu-cs-group {
     display: flex;
     flex-direction: column;

@@ -224,6 +224,13 @@ the arrow keys move between rows. In the collapsed rail a parent is a link
 to its own `to`, or its first child's, and stays highlighted while any of its
 pages is open.
 
+Arriving at a page scrolls its section into the nav's view: the whole section
+where it fits, and at least the page's own row. Pass `openOne` to keep one
+section open: arriving at a page folds every section it is not under, and
+opening one by hand folds the last one opened so. Use it when the sections
+have many pages between them, so the rail stays short enough to see at a
+glance.
+
 ```ts
 { id: 'storage', label: 'Storage', icon: 'folder', to: '/storage', children: [
   { id: 'storage:files', label: 'Files', to: '/storage/files' },

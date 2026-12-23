@@ -10,6 +10,15 @@ committed: the commit log already holds that.
 
 ## Unreleased
 
+### Added
+
+- `ConsoleSidebar` takes `openOne`, which keeps one section open: arriving at a page folds every section it is not under.
+- `ConsoleSidebar` scrolls the section of the page arrived at into view, the whole section where it fits, and fades the rows its list holds past an edge.
+
+### Fixed
+
+- A section the viewer folded stays folded when the app passes a new `model` on the same page.
+
 ## v3.0.0 - 2026-12-23
 
 ### Added

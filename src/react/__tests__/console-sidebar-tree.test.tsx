@@ -115,6 +115,55 @@ describe('ConsoleSidebar children (react)', () => {
     expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('leaves a section folded by hand alone when the model is read again on the same page', () => {
+    const { container, rerender } = render(<ConsoleSidebar model={model} activeKey="storage:trash" openKey="k" />);
+    fireEvent.click(parent(container, 'storage'));
+    expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('false');
+    rerender(<ConsoleSidebar model={{ groups: model.groups.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i })) })) }} activeKey="storage:trash" openKey="k" />);
+    expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('keeps one section open with openOne: the page arrived at folds the others', () => {
+    localStorage.setItem('k', JSON.stringify({ admin: true, storage: true }));
+    const { container, rerender } = render(<ConsoleSidebar model={model} activeKey="storage:trash" openKey="k" openOne />);
+    expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('true');
+    expect(parent(container, 'admin').getAttribute('aria-expanded')).toBe('false');
+    rerender(<ConsoleSidebar model={model} activeKey="admin:fleet" openKey="k" openOne />);
+    expect(parent(container, 'storage').getAttribute('aria-expanded')).toBe('false');
+    expect(parent(container, 'admin').getAttribute('aria-expanded')).toBe('true');
+    rerender(<ConsoleSidebar model={model} activeKey="home" openKey="k" openOne />);
+    expect(container.querySelectorAll('.lu-cs-parent[aria-expanded="true"]')).toHaveLength(0);
+    expect(JSON.parse(localStorage.getItem('k')!)).toEqual({});
+  });
+
+  it('with openOne, a section opened by hand folds any other but the current one', () => {
+    const { container } = render(<ConsoleSidebar model={{ groups: [{ items: [...model.groups[0].items, { id: 'agents', label: 'Agents', children: [{ id: 'agents:all', label: 'All', to: '/agents' }] }] }] }} activeKey="storage:trash" openKey="k" openOne />);
+    fireEvent.click(parent(container, 'admin'));
+    fireEvent.click(parent(container, 'agents'));
+    const open = Array.from(container.querySelectorAll('.lu-cs-parent[aria-expanded="true"]')).map((n) => n.getAttribute('data-nav-id'));
+    expect(open).toEqual(['storage', 'agents']);
+  });
+
+  it('brings the section of the page arrived at into the nav’s view', () => {
+    const { container, rerender } = render(<ConsoleSidebar model={model} activeKey="home" openKey={null} />);
+    const nav = container.querySelector<HTMLElement>('.lu-cs-nav')!;
+    // A nav 200px high whose Admin section spans 280 to 360 in its content;
+    // a row brought into view stands 28px from the nav's edge, past its fade.
+    const at = (el: Element, top: number, height: number) => {
+      el.getBoundingClientRect = () => ({ top: top - nav.scrollTop, bottom: top + height - nav.scrollTop, height, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON: () => ({}) });
+    };
+    nav.getBoundingClientRect = () => ({ top: 0, bottom: 200, height: 200, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON: () => ({}) });
+    const moves: ScrollToOptions[] = [];
+    nav.scrollTo = ((o: ScrollToOptions) => { moves.push(o); nav.scrollTop = o.top!; }) as typeof nav.scrollTo;
+    at(parent(container, 'admin'), 280, 30);
+    at(row(container, 'admin:fleet'), 310, 50);
+    rerender(<ConsoleSidebar model={model} activeKey="admin:fleet" openKey={null} />);
+    expect(moves.map((m) => m.top)).toEqual([188]);
+    // The page is in view now, so nothing moves again.
+    rerender(<ConsoleSidebar model={{ groups: [...model.groups] }} activeKey="admin:fleet" openKey={null} />);
+    expect(moves).toHaveLength(1);
+  });
+
   it('keeps nothing in storage when openKey is null', () => {
     const { container } = render(<ConsoleSidebar model={model} openKey={null} />);
     fireEvent.click(parent(container, 'admin'));

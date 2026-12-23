@@ -15,7 +15,10 @@ export async function captureExact(page: Page, options: CaptureOptions = {}) {
     // that lifecycle before checking actual animations, including chained ones.
     while (true) {
       await frame(); await frame();
+      // An animation on a scroll timeline follows the scroll position and
+      // never finishes by itself.
       const finite = document.getAnimations().filter(animation =>
+        animation.timeline === document.timeline &&
         animation.effect?.getComputedTiming().iterations !== Infinity &&
         (animation.playState === 'running' || animation.pending));
       if (!finite.length) break;

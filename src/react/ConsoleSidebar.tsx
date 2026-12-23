@@ -40,6 +40,8 @@ import {
   DEFAULT_NAV_OPEN_KEY,
   isNavOpen,
   openActivePath,
+  openOnly,
+  openOnlyPath,
   readNavOpen,
   setNavOpen,
   writeNavOpen,
@@ -104,6 +106,12 @@ export interface ConsoleSidebarProps {
    * `null` keeps them for the page's lifetime only.
    */
   openKey?: string | null;
+  /**
+   * Keep one section open: arriving at a page folds every section it is not
+   * under, and opening a section by hand folds the last one opened so. A
+   * rail with many sections then stays short enough to see at a glance.
+   */
+  openOne?: boolean;
   /** Injected router-link component; falls back to a plain `<a>` off-router. */
   routerLink?: RouterLinkComponent;
   /** Home target for the brand link. */
@@ -176,6 +184,36 @@ function letter(label: string): string {
   return (label.trim()[0] ?? '?').toUpperCase();
 }
 
+// How far from the nav's edges a row brought into view stands: past the fade
+// console.css draws there.
+const REVEAL_EDGE = 28;
+
+// Scrolls `nav` so the current page's row is in view, and with `whole` as
+// much of its section as fits under the section's own row. Moves nothing
+// when both already are. `still` skips the motion, for the first paint.
+function reveal(nav: HTMLElement, path: NavItem[], whole: boolean, still: boolean): void {
+  const rowOf = (item: NavItem | undefined) =>
+    item && Array.from(nav.querySelectorAll<HTMLElement>('[data-nav-id]')).find((el) => el.dataset.navId === item.id);
+  const head = rowOf(path[0]);
+  const row = rowOf(path[path.length - 1]) ?? head;
+  if (!head || !row) return;
+  const box = nav.getBoundingClientRect();
+  const view = { top: box.top + REVEAL_EDGE, bottom: box.bottom - REVEAL_EDGE };
+  const at = row.getBoundingClientRect();
+  let by = 0;
+  if (whole) {
+    const top = head.getBoundingClientRect().top - view.top;
+    const last = row === head ? row : row.parentElement!.lastElementChild!;
+    const bottom = last.getBoundingClientRect().bottom - view.bottom;
+    by = top < 0 ? top : Math.max(0, Math.min(bottom, top));
+  }
+  if (at.bottom - by > view.bottom) by = at.bottom - view.bottom;
+  if (at.top - by < view.top) by = at.top - view.top;
+  if (by === 0) return;
+  const calm = still || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  nav.scrollTo({ top: nav.scrollTop + by, behavior: calm ? 'auto' : 'smooth' });
+}
+
 export function ConsoleSidebar({
   model,
   activeKey,
@@ -184,6 +222,7 @@ export function ConsoleSidebar({
   collapsible = true,
   compact = false,
   openKey = DEFAULT_NAV_OPEN_KEY,
+  openOne = false,
   routerLink,
   homeTo = '/',
   brandTheme,
@@ -274,19 +313,42 @@ export function ConsoleSidebar({
   // remembered parents are read before the first paint.
   const [openState, setOpenState] = useState<NavOpenState>({});
   useIsomorphicLayoutEffect(() => { setOpenState(readNavOpen(openKey)); }, [openKey]);
-  // Arriving at a page opens every parent above it; the viewer's choice for
-  // any other parent stays as they left it.
+  // Arriving at a page opens every parent above it. The viewer's choice for
+  // any other parent stays as they left it or, with `openOne`, is folded. The
+  // page is told apart by the ids above it, so a model read again on the same
+  // page leaves a section the viewer folded as it is.
+  const pathKey = path.map((item) => item.id).join('\n');
+  const pathRef = useRef(path);
+  pathRef.current = path;
+  const arrive = (state: NavOpenState) => (openOne ? openOnlyPath : openActivePath)(state, pathRef.current);
+  const arriveRef = useRef(arrive);
+  arriveRef.current = arrive;
   useIsomorphicLayoutEffect(() => {
     setOpenState((prev) => {
-      const next = openActivePath(prev, path);
+      const next = arriveRef.current(prev);
       if (next !== prev) writeNavOpen(openKey, next);
       return next;
     });
-  }, [path, openKey]);
+  }, [pathKey, openKey, openOne]);
+
+  // The page arrived at is brought into the nav's view, once its section is
+  // open and any other is folded: the whole section where it fits, so its
+  // other pages are seen, and at least the page's own row. Only the nav
+  // scrolls, never the page around it.
+  const shown = useRef({ at: '', section: '' });
+  useIsomorphicLayoutEffect(() => {
+    const at = `${collapsed}\n${pathKey}`;
+    if (shown.current.at === at || arriveRef.current(openState) !== openState) return;
+    const section = `${collapsed}\n${pathRef.current[0]?.id ?? ''}`;
+    const first = shown.current.at === '';
+    const entered = shown.current.section !== section;
+    shown.current = { at, section };
+    if (navRef.current) reveal(navRef.current, pathRef.current, entered, first);
+  }, [pathKey, openState, collapsed]);
 
   function setOpen(id: string, open: boolean) {
     setOpenState((prev) => {
-      const next = setNavOpen(prev, id, open);
+      const next = openOne && open ? openOnly(prev, id, pathRef.current) : setNavOpen(prev, id, open);
       if (next !== prev) writeNavOpen(openKey, next);
       return next;
     });
