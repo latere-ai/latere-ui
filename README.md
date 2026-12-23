@@ -35,7 +35,7 @@ Every component has light and dark figures in all four appearances, and mobile f
 Pin a release tag from the [releases page](https://github.com/latere-ai/latere-ui/releases), with React 18 or 19 and React DOM, which are required peers:
 
 ```sh
-bun add react react-dom github:latere-ai/latere-ui#v2.3.0
+bun add react react-dom github:latere-ai/latere-ui#v3.0.0
 ```
 
 Import the palette and the material, then mount a component:

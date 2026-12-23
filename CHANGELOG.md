@@ -10,6 +10,8 @@ committed: the commit log already holds that.
 
 ## Unreleased
 
+## v3.0.0 - 2026-12-23
+
 ### Added
 
 - `useSession()` returns `loginPath`, the sign-in path the `SessionProvider` was given.
