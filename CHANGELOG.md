@@ -38,6 +38,7 @@ committed: the commit log already holds that.
 
 ### Fixed
 
+- A `GlassModal` taller than the window scrolls between its title and its buttons, which stay in view. It scrolled as a whole, so the button that saves could be out of sight.
 - Front-channel logout always leaves the page, also when the logout answer is empty, is not an object, or has a `front_channel_uris` that is not a list.
 - A CSRF cookie that is not valid percent-encoding no longer stops state-changing requests; its raw value is sent.
 - A 401 on switching organization no longer also bounces to the sign-in page when the client has an `onUnauthorized` handler; the handler decides where to go.

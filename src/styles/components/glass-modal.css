@@ -16,19 +16,25 @@
   box-sizing: border-box;
   width: 100%;
   max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  max-height: calc(100dvh - 48px);
+  /* What is too tall scrolls between the title and the buttons, which stay in
+   * view. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: var(--radius-xl, 18px);
   padding: 0;
 }
-.lu-modal-head { margin: 0; padding: 18px 20px 0; }
+.lu-modal-head { flex-shrink: 0; margin: 0; padding: 18px 20px 0; }
 .lu-modal-title {
   margin: 0;
   font-size: var(--fs-h3, 1.15rem);
   font-weight: var(--fw-semibold, 600);
   color: var(--text, #0a0a0a);
 }
-.lu-modal-body { padding: 14px 20px; color: var(--text-secondary, #666); }
+.lu-modal-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px; color: var(--text-secondary, #666); }
 .lu-modal-foot {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
