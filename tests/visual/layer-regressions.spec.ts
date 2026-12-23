@@ -191,7 +191,7 @@ test.describe('floating panels in scrolling boxes', () => {
   test('a select in a dialog that scrolls stays against its field', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 300 });
     const dialog = await openDialog(page);
-    const panel = page.locator('.lu-modal');
+    const panel = page.locator('.lu-modal-body');
     expect(await panel.evaluate(el => el.scrollHeight > el.clientHeight), 'the dialog scrolls at this height').toBe(true);
     const role = dialog.getByRole('combobox', { name: 'Role' });
     await role.focus();

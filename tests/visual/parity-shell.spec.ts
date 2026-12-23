@@ -58,7 +58,7 @@ for (const layout of ['desktop', 'mobile']) {
       await expect(page.getByRole('dialog')).toBeVisible();
       await input.fill('');
       for (let index = 0; index < 35; index++) await input.press('ArrowDown');
-      const last = page.getByRole('option', { name: 'Page 30 Workspace', exact: true });
+      const last = page.getByRole('option', { name: 'Page 30', exact: true });
       await expect(last).toHaveAttribute('aria-selected', 'true');
       const bounds = await last.boundingBox(); const list = await page.getByRole('listbox').boundingBox();
       expect(bounds!.y).toBeGreaterThanOrEqual(list!.y);
